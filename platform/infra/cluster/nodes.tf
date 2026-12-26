@@ -5,20 +5,20 @@ resource "upcloud_kubernetes_node_group" "default" {
   # replacement group can exist next to the old one; see create_before_destroy.
   name_prefix = "default"
 
-  # 2 vCPU / 8 GB / 40 GB standard disk, ~€18/mo each. With two nodes, one node
-  # must be able to run everything while the other is drained (kured reboots,
-  # node group replacement), so usable capacity is one node's allocatable memory
-  # (~7.6 GiB). CPU requests run out first anyway. Back from 16 GB on
-  # 2026-11-21 to save €12/month: docs/kb/ops/node-plans-and-cost.md.
+  # 2 vCPU / 8 GB / 40 GB standard disk, ~€18/mo. It must be able to run
+  # everything while the `small` node is drained (kured reboots, node group
+  # replacement), so usable capacity is its allocatable memory (~7.6 GiB).
+  # The other way round doesn't fit. One node instead of two since 2026-12-26:
+  # docs/kb/ops/node-plans-and-cost.md.
   #
   # Fixed size, no autoscaler. The plan for one (a separate tainted burst
-  # group for app pods; this group stays at 2) and its traps:
+  # group for app pods; this group stays fixed) and its traps:
   # docs/kb/ops/node-autoscaling-burst-pool.md.
   plan       = "STARTER-2xCPU-8GB"
-  node_count = 2
+  node_count = 1
 
-  # Best effort: put the two nodes on different physical hosts, so one host
-  # failure doesn't take out both. Changing it replaces the node group.
+  # Best effort: put this group's nodes on different physical hosts. Does
+  # nothing for one node, but changing it replaces the node group.
   anti_affinity = true
 
   # Forwarded to the Kubernetes Node objects as node labels too.
@@ -32,6 +32,30 @@ resource "upcloud_kubernetes_node_group" "default" {
     # forces a new node group. Without this, tofu would delete both nodes first
     # and every pod would be down until the new group was ready. With it, the new
     # group comes up first, then the old one is deleted and its pods reschedule.
+    create_before_destroy = true
+  }
+}
+
+# The second node, smaller than `default`'s to save about €6 a month
+# (2026-12-26). It can't hold everything: while the `default` node is down or
+# drained, part of the pods stay Pending until it's back, apps first.
+# docs/kb/ops/node-plans-and-cost.md.
+resource "upcloud_kubernetes_node_group" "small" {
+  cluster = upcloud_kubernetes_cluster.this.id
+
+  name_prefix = "small"
+
+  # 2 vCPU / 4 GB / 30 GB standard disk, ~€12/mo.
+  plan       = "STARTER-2xCPU-4GB"
+  node_count = 1
+
+  # No anti_affinity: it only works within a group, and this one has one node.
+
+  # Node labels too: Prometheus, Grafana and Loki stay off `pool=small`
+  # (infrastructure/controllers/monitoring/).
+  labels = merge(local.labels, { pool = "small" })
+
+  lifecycle {
     create_before_destroy = true
   }
 }

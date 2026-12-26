@@ -109,6 +109,15 @@ spec:
           value: when_required
         - name: AWS_RESPONSE_CHECKSUM_VALIDATION
           value: when_required
+      # Not on the 4 GB node, like Prometheus (kube-prometheus-stack.yaml).
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: pool
+                    operator: NotIn
+                    values: [small]
       resources:
         requests:
           cpu: 50m
