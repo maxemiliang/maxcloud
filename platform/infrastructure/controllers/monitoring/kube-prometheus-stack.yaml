@@ -109,6 +109,18 @@ spec:
                 requests:
                   storage: 10Gi
 
+        # Not on the 4 GB node: pods that land there while the 8 GB node reboots
+        # never move back, and this is one of the heaviest.
+        # See docs/kb/ops/node-plans-and-cost.md.
+        affinity:
+          nodeAffinity:
+            requiredDuringSchedulingIgnoredDuringExecution:
+              nodeSelectorTerms:
+                - matchExpressions:
+                    - key: pool
+                      operator: NotIn
+                      values: [small]
+
         resources:
           requests:
             cpu: 100m
@@ -291,6 +303,16 @@ spec:
             - name: public
               namespace: traefik
               sectionName: https-lab
+
+      # Not on the 4 GB node, like Prometheus above.
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: pool
+                    operator: NotIn
+                    values: [small]
 
       # Grafana 13 idles at ~330Mi and was OOM-killed at a 384Mi limit while
       # loading dashboards.

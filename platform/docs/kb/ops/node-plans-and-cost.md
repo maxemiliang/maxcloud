@@ -1,18 +1,38 @@
 ---
-title: The default nodes are 8 GB and the sandbox node is off unless sessions are wanted, to keep the bill near €51
+title: One 8 GB node, one 4 GB node, and the sandbox node off unless sessions are wanted, to keep the bill near €45
 kind: decision
 area: ops
 tags: [cost, capacity, node-group, upcloud, sandbox, plan]
 learned: 2026-11-21
-updated: 2026-11-21
+updated: 2026-12-26
 where:
   - infra/cluster/nodes.tf
   - infra/cluster/variables.tf
+  - infrastructure/controllers/monitoring/kube-prometheus-stack.yaml
+  - infrastructure/controllers/monitoring/loki.yaml
 ---
 
-# The default nodes are 8 GB and the sandbox node is off unless sessions are wanted
+# One 8 GB node, one 4 GB node, and the sandbox node off unless sessions are wanted
 
-**Decision (2026-11-21):** cut the bill from about €75 to about €51 a month.
+**Decision (2026-12-26):** cut the bill from about €51 to about €45 a month:
+`default` is 1× STARTER-2xCPU-8GB (~€18), and a second group, `small`, is
+1× STARTER-2xCPU-4GB (~€12).
+
+- **Accepted:** while the 8 GB node is drained or down, not everything fits
+  on the 4 GB one. Pods stay Pending until it's back, apps first
+  (PriorityClass `tenant`). The other way round fits.
+- Measured 2026-12-26 on 2× 8 GB: the nodes used 7.7-8.4 GiB together over
+  14 days (of about 11.4 GiB now); all pods on one node, each DaemonSet
+  counted once, used 5.4 GiB and requested 5.4 GiB.
+- **2× 4 GB doesn't fit** even with nothing drained: about 7.6 GiB in all.
+- **Prometheus, Grafana and Loki stay off the 4 GB node** (node affinity,
+  `pool` not `small`). Kubernetes doesn't move pods back once the 8 GB node
+  returns, so the 4 GB one would stay nearly full. The price: monitoring is
+  down while the 8 GB node is.
+- The two nodes are in different groups, so `anti_affinity` no longer keeps
+  them on different hosts.
+
+**Decision (2026-11-21), the 2× 8 GB part replaced by the one above:** cut the bill from about €75 to about €51 a month.
 
 - `default` goes back to 2× STARTER-2xCPU-8GB (~€18 each), from 2×
   STARTER-2xCPU-16GB (~€24), which it had been on since 2026-11-01.
@@ -58,8 +78,8 @@ the group is created and deleted instead of scaled.
 
 **Revisit when:**
 
-- memory on one node nears 7.6 GiB during a drain, or pods get evicted
-  for memory: go back to 16 GB (+€12), or to STARTER-4xCPU-16GB (about
+- apps being down while the 8 GB node reboots gets annoying, or pods get
+  evicted for memory: go back to 2× 8 GB (+€6), or to STARTER-4xCPU-16GB (about
   €28 a node) if CPU is short too
   ([node-autoscaling-burst-pool](node-autoscaling-burst-pool.md));
 - agent sessions become a daily thing: leaving the node on costs about
