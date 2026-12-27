@@ -63,6 +63,12 @@ spec:
         kubeSchedulerRecording: false
         kubeProxy: false
         windows: false
+      disabled:
+        # Fires when the pods wouldn't fit without the largest node. They don't
+        # fit on the 4 GB node, which is accepted. ClusterMemoryOvercommit in
+        # infrastructure/configs/monitoring/rules.yaml replaces it.
+        # See docs/kb/ops/node-plans-and-cost.md.
+        KubeMemoryOvercommit: true
 
     # UKS labels its CoreDNS pods k8s-app=coredns, not the usual kube-dns.
     coreDns:

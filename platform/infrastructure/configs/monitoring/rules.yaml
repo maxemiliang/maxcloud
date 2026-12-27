@@ -24,6 +24,28 @@ spec:
               kubectl patch pv {{ $labels.persistentvolume }} -p
               '{"spec":{"persistentVolumeReclaimPolicy":"Delete"}}'
 
+    - name: homelab.capacity
+      rules:
+        # Replaces the chart's KubeMemoryOvercommit, which wants everything to
+        # fit without the 8 GB node. Here only the 4 GB node has to be
+        # expendable, so the limit is what the largest node can hold.
+        # Counts each DaemonSet once per node, so it fires slightly early.
+        # Sandbox sessions only run on their own node, so they don't count.
+        # See docs/kb/ops/node-plans-and-cost.md.
+        - alert: ClusterMemoryOvercommit
+          expr: >-
+            sum(namespace_memory:kube_pod_container_resource_requests:sum{namespace!~"sbx-.*|sandbox-system"})
+            - max(kube_node_status_allocatable{job="kube-state-metrics", resource="memory"})
+            > 0
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Pods request {{ $value | humanize1024 }}B more memory than the largest node has"
+            description: >-
+              They won't all fit on it while the other node drains; apps stay
+              Pending first. Trim requests, or go back to 2x 8 GB nodes.
+
     - name: homelab.certificates
       rules:
         # Let's Encrypt certificates renew 30 days before expiry, so 14 days

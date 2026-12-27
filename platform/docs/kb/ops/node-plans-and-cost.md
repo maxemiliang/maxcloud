@@ -4,12 +4,13 @@ kind: decision
 area: ops
 tags: [cost, capacity, node-group, upcloud, sandbox, plan]
 learned: 2026-11-21
-updated: 2026-12-26
+updated: 2026-12-27
 where:
   - infra/cluster/nodes.tf
   - infra/cluster/variables.tf
   - infrastructure/controllers/monitoring/kube-prometheus-stack.yaml
   - infrastructure/controllers/monitoring/loki.yaml
+  - infrastructure/configs/monitoring/rules.yaml
 ---
 
 # One 8 GB node, one 4 GB node, and the sandbox node off unless sessions are wanted
@@ -29,6 +30,11 @@ where:
   `pool` not `small`). Kubernetes doesn't move pods back once the 8 GB node
   returns, so the 4 GB one would stay nearly full. The price: monitoring is
   down while the 8 GB node is.
+- **The chart's `KubeMemoryOvercommit` alert is off** (2026-12-27): it fires
+  when the pods' requests don't fit without the largest node, so with these
+  nodes it always would. `ClusterMemoryOvercommit` replaces it and fires when
+  they no longer fit on the 8 GB node. With 2× 8 GB again, turn the chart's
+  alert back on and drop ours.
 - The two nodes are in different groups, so `anti_affinity` no longer keeps
   them on different hosts.
 
