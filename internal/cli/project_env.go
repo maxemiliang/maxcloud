@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	yaml3 "go.yaml.in/yaml/v3"
+	yaml4 "go.yaml.in/yaml/v4"
 	"sigs.k8s.io/yaml"
 )
 
@@ -41,22 +41,22 @@ func parseProject(data []byte) (*project, error) {
 // parseEnvAt reads an env: map below the top level (environments.staging.env),
 // as parseProjectEnv does the app's. nil if it isn't there.
 func parseEnvAt(data []byte, path ...string) (map[string]string, error) {
-	var doc yaml3.Node
-	if err := yaml3.Unmarshal(data, &doc); err != nil {
+	var doc yaml4.Node
+	if err := yaml4.Unmarshal(data, &doc); err != nil {
 		return nil, err
 	}
-	if doc.Kind != yaml3.DocumentNode || len(doc.Content) == 0 {
+	if doc.Kind != yaml4.DocumentNode || len(doc.Content) == 0 {
 		return nil, nil
 	}
 	node := doc.Content[0]
 	for _, key := range path {
-		if node.Kind == yaml3.AliasNode {
+		if node.Kind == yaml4.AliasNode {
 			node = node.Alias
 		}
-		if node.Kind != yaml3.MappingNode {
+		if node.Kind != yaml4.MappingNode {
 			return nil, nil
 		}
-		var next *yaml3.Node
+		var next *yaml4.Node
 		for i := 0; i+1 < len(node.Content); i += 2 {
 			if node.Content[i].Value == key {
 				next = node.Content[i+1]
@@ -74,15 +74,15 @@ func parseEnvAt(data []byte, path ...string) (map[string]string, error) {
 // scalars, each taken exactly as written (unquoted 0.10, 010 and true stay
 // those characters), as Kubernetes needs strings. nil if there's no env.
 func parseProjectEnv(data []byte) (map[string]string, error) {
-	var doc yaml3.Node
-	if err := yaml3.Unmarshal(data, &doc); err != nil {
+	var doc yaml4.Node
+	if err := yaml4.Unmarshal(data, &doc); err != nil {
 		return nil, err
 	}
-	if doc.Kind != yaml3.DocumentNode || len(doc.Content) == 0 || doc.Content[0].Kind != yaml3.MappingNode {
+	if doc.Kind != yaml4.DocumentNode || len(doc.Content) == 0 || doc.Content[0].Kind != yaml4.MappingNode {
 		return nil, nil
 	}
 	top := doc.Content[0]
-	var envNode *yaml3.Node
+	var envNode *yaml4.Node
 	for i := 0; i+1 < len(top.Content); i += 2 {
 		if top.Content[i].Value == "env" {
 			envNode = top.Content[i+1]
@@ -93,11 +93,11 @@ func parseProjectEnv(data []byte) (map[string]string, error) {
 
 // envFromNode reads an env: node: a map of names to scalars, each as
 // written.
-func envFromNode(envNode *yaml3.Node) (map[string]string, error) {
-	if envNode == nil || (envNode.Kind == yaml3.ScalarNode && envNode.Tag == "!!null") {
+func envFromNode(envNode *yaml4.Node) (map[string]string, error) {
+	if envNode == nil || (envNode.Kind == yaml4.ScalarNode && envNode.Tag == "!!null") {
 		return nil, nil
 	}
-	if envNode.Kind != yaml3.MappingNode {
+	if envNode.Kind != yaml4.MappingNode {
 		return nil, errors.New("env: a map of names to values, e.g. env: {LOG_LEVEL: debug}")
 	}
 	env := make(map[string]string, len(envNode.Content)/2)
@@ -110,10 +110,10 @@ func envFromNode(envNode *yaml3.Node) (map[string]string, error) {
 		if _, dup := env[name]; dup {
 			return nil, fmt.Errorf("env: %s is there twice", name)
 		}
-		if v.Kind == yaml3.AliasNode {
+		if v.Kind == yaml4.AliasNode {
 			v = v.Alias
 		}
-		if v.Kind != yaml3.ScalarNode {
+		if v.Kind != yaml4.ScalarNode {
 			return nil, fmt.Errorf("env: %s: a value, not a list or map", name)
 		}
 		if v.Tag == "!!null" && v.Style == 0 && (v.Value == "" || v.Value == "~" || v.Value == "null") {
