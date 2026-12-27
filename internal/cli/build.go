@@ -23,11 +23,11 @@ import (
 // The Paketo builder images are built with when there's no Dockerfile, here
 // and in CI (run-deploy.yaml runs mcloud build).
 // renovate: datasource=docker depName=paketobuildpacks/ubuntu-noble-builder
-const paketoBuilderVersion = "0.0.213"
+const paketoBuilderVersion = "0.0.253"
 
 // The pack image buildpacks run in when pack isn't installed.
 // renovate: datasource=docker depName=buildpacksio/pack
-const packImageVersion = "0.40.10"
+const packImageVersion = "0.41.0"
 
 // credHelper is the docker credential helper mcloud is when run as
 // docker-credential-mcloud: docker and pack ask it for the maxcloud

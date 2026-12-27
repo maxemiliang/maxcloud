@@ -1,6 +1,6 @@
 # The maxcloud-controller image. Built by .github/workflows/release-controller.yaml
 # from this directory.
-FROM golang:1.27.3-trixie AS build
+FROM golang:1.27.5-trixie AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
