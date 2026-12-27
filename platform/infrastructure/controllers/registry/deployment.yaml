@@ -33,7 +33,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: zot
-          image: ghcr.io/project-zot/zot:v2.1.23
+          image: ghcr.io/project-zot/zot:v2.1.24
           args: [serve, /etc/zot/config.json]
           envFrom:
             # AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY of the S3 user zot.

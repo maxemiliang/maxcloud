@@ -23,7 +23,7 @@ locals {
 # over to Flux. Afterwards Flux reconciles them from clusters/personal/flux-system.
 module "flux_operator_bootstrap" {
   source  = "controlplaneio-fluxcd/flux-operator-bootstrap/kubernetes"
-  version = "0.9.0"
+  version = "0.11.0"
 
   revision = var.bootstrap_revision
 
@@ -31,7 +31,7 @@ module "flux_operator_bootstrap" {
     instance_yaml = file("${local.flux_system_dir}/flux-instance.yaml")
     operator_chart = {
       # Keep in step with the OCIRepository semver in flux-operator.yaml.
-      version     = "0.62.1"
+      version     = "0.65.0"
       values_yaml = file("${local.flux_system_dir}/flux-operator-values.yaml")
     }
   }

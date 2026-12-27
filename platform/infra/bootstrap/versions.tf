@@ -4,7 +4,7 @@ terraform {
   required_providers {
     upcloud = {
       source  = "UpCloudLtd/upcloud"
-      version = "5.48.0"
+      version = "5.51.1"
     }
   }
 

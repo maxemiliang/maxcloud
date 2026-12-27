@@ -32,17 +32,17 @@ spec:
       terminationGracePeriodSeconds: 5
       containers:
         - name: installer
-          image: alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+          image: alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
           command: ["/bin/sh", "/scripts/install.sh"]
           env:
             # A dated release from https://github.com/google/gvisor/tags
-            # (release-20261102.0), and the content of
+            # (release-20261221.0), and the content of
             # https://storage.googleapis.com/gvisor/releases/release/<date>/x86_64/gvisor.tar.bz2.sha512
             # Renovate doesn't know these: bump both by hand.
             - name: GVISOR_RELEASE
-              value: "20261102"
+              value: "20261221"
             - name: GVISOR_SHA512
-              value: 2e6671bb2d033b871c5811ab57e16ac570988b0e0054c525f911cfaf191bab3ca4efb08e0a98daa4b9e7d248f9e5776ef2ef2f8a6b82d829646a42924c98bb05
+              value: 65c0f20ad32e048f78b9cd93f9802a2fb6d6ba22cc1e2cd9036efd5b091c2605775bcb8d666ec7157335969bd829e7e4b8509f51ab0cb53ef2265becf8f92f2c
           securityContext:
             privileged: true
           # Ready means: runsc is on this node and containerd knows it.

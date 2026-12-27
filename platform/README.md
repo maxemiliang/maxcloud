@@ -758,6 +758,9 @@ applies its manifests itself.
   - SSO route
   - quota, priority and network policies
 
+  Public and private routing checked again on kind with Traefik 3.8.2 and
+  Gateway API 1.7.1, 2026-12-27 (plain HTTPRoutes, without Knative).
+
   Recheck after Traefik or Knative upgrades.
 - **Traefik can't use Knative's ExternalName Services as backends**, so SSO
   routes point at `traefik/traefik-knative` with a host rewrite and a

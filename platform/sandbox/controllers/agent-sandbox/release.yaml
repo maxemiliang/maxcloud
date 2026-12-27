@@ -15,7 +15,7 @@ spec:
   interval: 24h
   url: https://github.com/kubernetes-sigs/agent-sandbox
   ref:
-    tag: v1.0.10
+    tag: v1.0.15
   # Only the chart, not the whole repo.
   ignore: |
     /*
@@ -57,7 +57,7 @@ spec:
     image:
       # The chart has no default: the controller's version is the tag's.
       # renovate: datasource=github-tags depName=kubernetes-sigs/agent-sandbox
-      tag: v1.0.10
+      tag: v1.0.15
     controller:
       # SandboxTemplate, SandboxWarmPool and SandboxClaim.
       extensions: true
