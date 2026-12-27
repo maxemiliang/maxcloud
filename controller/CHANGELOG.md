@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.1](https://github.com/maxemiliang/maxcloud/compare/controller/v0.15.0...controller/v0.15.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* **controller:** retry registry write conflicts without counting an error ([1e4c8f0](https://github.com/maxemiliang/maxcloud/commit/1e4c8f0122273b2deaafdd48fa0f375e0a1a6928))
+
 ## [0.15.0](https://github.com/maxemiliang/maxcloud/compare/controller/v0.14.0...controller/v0.15.0) (2026-11-23)
 
 
