@@ -2,11 +2,13 @@ package controller
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"testing"
 
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
+	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/apimachinery/pkg/types"
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
@@ -115,6 +117,69 @@ func TestRegistryCopyDeleteAndRestore(t *testing.T) {
 	}
 	if _, ok := e.getEntry("shop"); ok {
 		t.Error("a deleted app came back")
+	}
+}
+
+// failingUpdates is a client whose updates fail with err, if set.
+type failingUpdates struct {
+	client.Client
+	err error
+}
+
+func (c *failingUpdates) Update(ctx context.Context, obj client.Object, opts ...client.UpdateOption) error {
+	if c.err != nil {
+		return c.err
+	}
+	return c.Client.Update(ctx, obj, opts...)
+}
+
+// Losing a write race with the Flux Operator, when an entry is made or
+// deleted, is retried without counting as an error; any other failure still
+// is one.
+func TestRegistryUpdateConflict(t *testing.T) {
+	e := newDBEnv(t, entry("shop", mcloudLabels))
+	r := e.registry()
+	if err := r.Restore(context.Background()); err != nil { // makes the bucket
+		t.Fatal(err)
+	}
+	c := &failingUpdates{Client: e.client}
+	r.Client = c
+	conflict := apierrors.NewConflict(schema.GroupResource{Group: providerGVK.Group, Resource: "resourcesetinputproviders"}, "shop", errors.New("the object has been modified"))
+	other := errors.New("no API server")
+	req := ctrl.Request{NamespacedName: types.NamespacedName{Namespace: RegistryNamespace, Name: "shop"}}
+	failedWrites := func(step string) {
+		t.Helper()
+		c.err = conflict
+		if res, err := r.Reconcile(context.Background(), req); err != nil || res.RequeueAfter != registryConflictRetry {
+			t.Errorf("%s, conflict: result %v, error %v; want a retry and no error", step, res, err)
+		}
+		c.err = other
+		if _, err := r.Reconcile(context.Background(), req); !errors.Is(err, other) {
+			t.Errorf("%s, other failure: error = %v, want %v", step, err, other)
+		}
+		c.err = nil
+	}
+
+	failedWrites("made")
+	if _, ok := e.objects.objects[registryBucket]["apps/shop.yaml"]; ok {
+		t.Error("copied before its registration ID was stored")
+	}
+	e.reconcileEntry(r, "shop")
+	u, _ := e.getEntry("shop")
+	if u.GetAnnotations()[RegistrationAnnotation] == "" {
+		t.Error("no registration ID after the retry")
+	}
+	if _, ok := e.objects.objects[registryBucket]["apps/shop.yaml"]; !ok {
+		t.Error("not copied after the retry")
+	}
+
+	if err := e.client.Delete(context.Background(), u); err != nil {
+		t.Fatal(err)
+	}
+	failedWrites("deleted")
+	e.reconcileEntry(r, "shop")
+	if _, ok := e.getEntry("shop"); ok {
+		t.Error("entry still there after the retry")
 	}
 }
 
