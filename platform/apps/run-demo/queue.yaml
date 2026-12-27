@@ -20,6 +20,9 @@ metadata:
   namespace: run-demo
 spec:
   instances: 1
+  # Pinned: the operator's default moved to Postgres 19 (CNPG 1.31), and a
+  # major version must not change with the operator.
+  imageName: ghcr.io/cloudnative-pg/postgresql:18.6-system-trixie
   # A single instance's PDB allows 0 disruptions and blocks every drain
   # (kured reboots, node group replacement). The controller turns it off
   # for its own single-instance databases too.
@@ -66,7 +69,7 @@ spec:
     spec:
       priorityClassName: tenant
       containers:
-        - image: postgrest/postgrest:v16.5@sha256:1347d7552b88f17832912c06afbf7c43209af6eeeb60834b04aae12c9bd9d5cc
+        - image: postgrest/postgrest:v16.8@sha256:ffef8afee67c1496cf617f21720073295ea5cf8809e8b9b9c1adbb58853f68fe
           ports:
             - containerPort: 3000
           env:
@@ -129,7 +132,7 @@ spec:
         containers:
           - name: process
             # Postgres' own image, for psql: already on the nodes for CNPG.
-            image: ghcr.io/cloudnative-pg/postgresql:18.6-minimal-trixie@sha256:26d15a12723510b0b416e8aec2bc65f2da7ac9b77ef3182a0911e4b8b991420a
+            image: ghcr.io/cloudnative-pg/postgresql:18.6-minimal-trixie@sha256:ec2ed3404e89fff99643901b58a2a34c46a46345fe69a3d96500b82f995c327b
             env:
               - name: DATABASE_URL
                 valueFrom:

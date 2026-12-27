@@ -6,7 +6,7 @@
 # the previous one is healthy (dependsOn + wait).
 #
 # Gateway API CRDs come straight from the upstream repo at a pinned tag.
-# Traefik 3.7 supports the Standard channel of v1.6.3.
+# Traefik 3.8 needs the Standard channel of v1.7.
 apiVersion: source.toolkit.fluxcd.io/v1
 kind: GitRepository
 metadata:
@@ -16,7 +16,7 @@ spec:
   interval: 24h
   url: https://github.com/kubernetes-sigs/gateway-api
   ref:
-    tag: v1.6.3
+    tag: v1.7.1
   # Only fetch the Standard-channel CRDs, not the whole repo.
   ignore: |
     /*

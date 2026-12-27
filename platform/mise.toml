@@ -3,12 +3,12 @@
 # Renovate keeps them current (renovate.json); kubectl minor bumps need approval.
 
 [tools]
-opentofu = "1.13.2"
+opentofu = "1.13.13"
 # kubectl must stay within one minor version of the cluster.
-# UKS offers up to 1.36 (`upctl kubernetes versions`, 2026-10-28).
-kubectl = "1.36.5"
-flux2 = "2.10.0"
-helm = "4.3.1"
+# UKS offers up to 1.36 (`upctl kubernetes versions`, 2026-12-27).
+kubectl = "1.36.8"
+flux2 = "2.10.2"
+helm = "4.3.3"
 kustomize = "5.8.3"
 upctl = "3.37.0"
 kubeconform = "0.8.0"

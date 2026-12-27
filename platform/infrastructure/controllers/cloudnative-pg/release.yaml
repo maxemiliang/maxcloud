@@ -25,7 +25,7 @@ spec:
   chart:
     spec:
       chart: cloudnative-pg
-      version: "0.29.1" # CNPG 1.30.1
+      version: "0.30.0" # CNPG 1.31.0
       sourceRef:
         kind: HelmRepository
         name: cnpg
@@ -71,7 +71,7 @@ spec:
   chart:
     spec:
       chart: plugin-barman-cloud
-      version: "0.8.1" # plugin v0.15.1
+      version: "0.9.0" # plugin v0.16.0
       sourceRef:
         kind: HelmRepository
         name: cnpg
