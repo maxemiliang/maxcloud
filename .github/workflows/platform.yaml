@@ -23,7 +23,7 @@ jobs:
 
       # The tool versions pinned in platform/mise.toml, so CI checks with the
       # same kustomize/kubeconform/tofu as a local run.
-      - uses: jdx/mise-action@6612f0ef07ed2a736cd1e00a94a065522dd41195 # v5.2.5
+      - uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
         with:
           working_directory: platform
           install_args: opentofu kustomize kubeconform
