@@ -39,6 +39,9 @@ const (
 	// get its secrets.
 	RegistryFinalizer = "maxcloud.gronblom.dev/registry-backup"
 	registryPrefix    = "apps/"
+	// registryConflictRetry is how soon to look again at an entry that
+	// changed between reading and writing it.
+	registryConflictRetry = time.Second
 )
 
 // RegistryBackup copies mcloud-made registry entries to a bucket and
@@ -108,7 +111,7 @@ func (r *RegistryBackup) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.
 		// buckets do, so the next entry with this name doesn't get them.
 		log.FromContext(ctx).Info("app removed from the registry; its copies too", "app", u.GetName())
 		controllerutil.RemoveFinalizer(u, RegistryFinalizer)
-		return ctrl.Result{}, r.Update(ctx, u)
+		return retryOnConflict(r.Update(ctx, u))
 	}
 	// The finalizer, and for an entry mcloud made (or an app's environment
 	// or preview, which this controller made), its registration ID
@@ -126,7 +129,7 @@ func (r *RegistryBackup) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.
 	}
 	if changed {
 		if err := r.Update(ctx, u); err != nil {
-			return ctrl.Result{}, err
+			return retryOnConflict(err)
 		}
 	}
 	if !isCopied(u) {
@@ -146,6 +149,17 @@ func (r *RegistryBackup) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.
 	}
 	log.FromContext(ctx).Info("registry entry copied", "app", u.GetName(), "bucket", r.Bucket)
 	return ctrl.Result{}, nil
+}
+
+// retryOnConflict is the result after writing an entry. The Flux Operator
+// writes a new entry (its finalizer, its status) at the same moment as this
+// controller, so losing that race is normal: look again shortly, rather than
+// count an error towards the MaxcloudReconcileErrors alert.
+func retryOnConflict(err error) (ctrl.Result, error) {
+	if apierrors.IsConflict(err) {
+		return ctrl.Result{RequeueAfter: registryConflictRetry}, nil
+	}
+	return ctrl.Result{}, err
 }
 
 // backupOf is what's kept of an entry: enough to create it again, as the
