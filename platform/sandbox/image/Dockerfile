@@ -14,10 +14,10 @@
 
 # Go comes as an image of its own, and is copied out of it: Renovate keeps its
 # tag and digest current, as for the base image.
-FROM golang:1.27.4-bookworm@sha256:4fa7c968ba93f1635670522dbb01a2c78150443e1385746924566079f36570ea AS go
-FROM ghcr.io/astral-sh/uv:0.13.7@sha256:96f40d3904aad8d0bd010539001d36c8e2188b981e1334471a90c4a1d93bb490 AS uv
+FROM golang:1.27.5-bookworm@sha256:d545147393d9f53226bb60624f0f53a6173493c9d3eb456ec800e15b9152036e AS go
+FROM ghcr.io/astral-sh/uv:0.14.0@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f AS uv
 
-FROM node:24-bookworm-slim@sha256:01d566e8d94d8c619591d78652babfccd3c6992a3dffa9ed5ab39e11cf6c70e9
+FROM node:26-bookworm-slim@sha256:91800df00693b328158b9ed5ed77eb28d63afdba500fed37789eed57dc17e214
 
 # Compilers and headers for what builds native code (npm's node-gyp, pip
 # wheels, cargo's -sys crates, which need cc to link as well), Python, and
@@ -37,7 +37,7 @@ RUN apt-get update \
 # GitHub's CLI, for the public side of GitHub (a session has no token, so
 # nothing that needs to be logged in).
 # renovate: datasource=github-releases depName=cli/cli
-ARG GH_VERSION=v2.103.3
+ARG GH_VERSION=v2.108.0
 RUN set -eux; \
   v="${GH_VERSION#v}"; \
   cd /tmp; \
@@ -49,8 +49,11 @@ RUN set -eux; \
   rm -rf /tmp/gh_*
 
 # renovate: datasource=npm depName=pnpm
-ARG PNPM_VERSION=12.18.0
-RUN npm install -g "pnpm@${PNPM_VERSION}" && npm cache clean --force
+ARG PNPM_VERSION=12.30.1
+# Node's images stopped carrying yarn 1 with Node 26.
+# renovate: datasource=npm depName=yarn
+ARG YARN_VERSION=1.22.22
+RUN npm install -g "pnpm@${PNPM_VERSION}" "yarn@${YARN_VERSION}" && npm cache clean --force
 
 COPY --from=go /usr/local/go /usr/local/go
 COPY --from=uv /uv /uvx /usr/local/bin/

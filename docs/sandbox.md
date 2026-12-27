@@ -93,7 +93,7 @@ A session is a Linux machine (Debian 12) with a coding machine's usual
 tools, but without root: no `sudo`, no `apt`, no Docker. What a session needs
 it installs for itself, under `/work`.
 
-- **Languages and package managers:** Node 24 with npm, pnpm and yarn;
+- **Languages and package managers:** Node 26 with npm, pnpm and yarn;
   Python 3.11 with pip, venv and uv; Go.
 - **Build tools:** gcc, g++, make, cmake, ninja and pkg-config, with the
   headers for OpenSSL, libffi, SQLite and zlib, so packages that compile

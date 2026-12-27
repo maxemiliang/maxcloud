@@ -4,7 +4,7 @@ kind: decision
 area: ops
 tags: [sandbox, claude-code, image, ghcr, gvisor, boat]
 learned: 2026-11-11
-updated: 2026-11-11
+updated: 2026-12-27
 where:
   - sandbox/image/Dockerfile
   - ../.github/workflows/sandbox-image.yaml
@@ -28,10 +28,11 @@ universal image and Codespaces carry.
 
 **In the image:**
 
-- **Node 24** (the base), npm, **pnpm**, yarn 1; **Python 3.11** with pip
+- **Node 26** (the base), npm, **pnpm**, yarn 1; **Python 3.11** with pip
   and venv, **uv**; **Go**. Go and uv are copied from their official images,
-  so Renovate keeps their tags and digests current; pnpm and `gh` are
-  `ARG`s with a `# renovate:` comment.
+  so Renovate keeps their tags and digests current; pnpm, yarn (not in
+  Node's own images since 26) and `gh` are `ARG`s with a `# renovate:`
+  comment.
 - **gcc, g++, make, cmake, ninja, pkg-config**, and the headers native
   builds ask for (OpenSSL, libffi, SQLite, zlib, Python's): without root a
   session can't add them, and they are what `node-gyp`, pip wheels and
