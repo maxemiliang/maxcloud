@@ -1,6 +1,6 @@
 # The console's image: the Nuxt server, built here and run as a plain Node
 # process. .github/workflows/console-image.yaml builds and pushes it.
-FROM node:24.21.0-alpine AS build
+FROM node:26.15.1-alpine AS build
 WORKDIR /src
 ENV NUXT_TELEMETRY_DISABLED=1
 COPY package.json package-lock.json ./
@@ -9,7 +9,7 @@ COPY . .
 RUN npm run build
 
 # Nitro's output carries everything it needs: no node_modules, no npm.
-FROM node:24.21.0-alpine
+FROM node:26.15.1-alpine
 ENV NODE_ENV=production \
     HOST=0.0.0.0 \
     PORT=8080
