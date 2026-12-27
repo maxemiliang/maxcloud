@@ -25,8 +25,8 @@ permissions: {}
 
 env:
   # renovate: datasource=npm depName=@anthropic-ai/claude-code
-  CLAUDE_CODE_VERSION: 2.1.322
-  IMAGE_REVISION: 3
+  CLAUDE_CODE_VERSION: 2.1.358
+  IMAGE_REVISION: 1
   IMAGE: ghcr.io/maxemiliang/maxcloud-sandbox
 
 jobs:
