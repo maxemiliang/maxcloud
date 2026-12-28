@@ -36,7 +36,7 @@ spec:
   interval: 1h
   url: https://github.com/maxemiliang/maxcloud.git
   ref:
-    tag: controller/v0.15.0
+    tag: controller/v0.15.1
   ignore: |
     /*
     !/controller/config/
